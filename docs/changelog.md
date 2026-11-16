@@ -2,7 +2,7 @@
 
 All notable changes to the Summer Nights project will be documented in this file.
 
-## [v1.9] - WIP
+## [v1.9] - 2026-11-16
 
 ### Added
 * Title Screen Controls Modal: Added a dedicated "CONTROLS" button and interactive modal dialog to the Title Screen. Features bilingual EN/KR tabbed layout toggle (Keyboard vs. Xbox Controller), crisp white legend typography with grouped categories, interactive SVG diagrams with real-time key isolation highlight shaders on hover/focus, and smooth ESC dismissal.
@@ -375,7 +375,7 @@ All notable changes to the Summer Nights project will be documented in this file
 
 ---
 
-## [v1.9] - WIP
+## [v1.9] - 2026-11-16
 
 ### 추가됨 (Added)
 * 타이틀 화면 조작법 모달 추가: 타이틀 화면에 전용 "조작법(CONTROLS)" 버튼 및 반응형 모달 창 추가. 키보드와 엑스박스 컨트롤러 탭 전환 지원, 가독성 높은 흰색 범례 텍스트 및 범주별 분류, 항목 호버 및 포커스 시 실시간 키 강조 셰이더와 연동되는 SVG 조작 가이드 다이어그램, ESC 키 닫기 지원.

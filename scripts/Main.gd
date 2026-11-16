@@ -5020,7 +5020,7 @@ func _trigger_catastrom_dunk() -> void:
 	if GameState.is_survival_mode and active_weather != "none":
 		_reset_weather()
 		if hud:
-			hud.show_toast("Weather Cleared" if GameState.language != "KR" else "날씨 정화됨", "Catastrom dispelled the anomaly!" if GameState.language != "KR" else "카타스트롬이 이상 기후를 소멸시켰습니다!", "res://assets/ui/ui_adventure/PNG/Default/minimap_icon_jewel.png", Color(0.8, 0.4, 1.0))
+			hud.show_toast("Weather Cleared" if GameState.language != "KR" else "날씨 정화됨", "Catastrom dispelled the anomaly!" if GameState.language != "KR" else "카타스트롬이 이상 기후를 소멸시켰습니다!", "res://assets/ui/icons/minimap_icon_jewel_white.png", Color(0.8, 0.4, 1.0))
 	_end_mirage()
 	active_mirages.clear()
 	if is_thermal_barrier_active:
@@ -6987,9 +6987,9 @@ func _start_weather_event(force_type: String = "") -> void:
 		hud.update_weather_icon("rain")
 		weather_rain_particles.emitting = true
 		if is_kr:
-			hud.show_toast("기상 이변", "폭우! 물이 무한입니다.", "res://assets/ui/ui_adventure/PNG/Default/minimap_icon_exclamation_white.png", Color(0.4, 0.8, 1.0))
+			hud.show_toast("기상 이변", "폭우! 물이 무한입니다.", "res://assets/ui/icons/minimap_icon_exclamation_white.png", Color(0.4, 0.8, 1.0))
 		else:
-			hud.show_toast("Weather Event", "Rainstorm! Water is endless.", "res://assets/ui/ui_adventure/PNG/Default/minimap_icon_exclamation_white.png", Color(0.4, 0.8, 1.0))
+			hud.show_toast("Weather Event", "Rainstorm! Water is endless.", "res://assets/ui/icons/minimap_icon_exclamation_white.png", Color(0.4, 0.8, 1.0))
 	elif chosen_type == "coronal_eclipse":
 		active_weather = "coronal_eclipse"
 		weather_duration = 12.0

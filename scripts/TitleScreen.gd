@@ -2415,7 +2415,7 @@ func _build_settings_screen() -> void:
 	style_focus.set_border_width_all(2)
 	style_focus.set_corner_radius_all(0)
 
-	var grab_tex = load("res://assets/ui/kenney_ui_pack/slide_hangle.png")
+	var grab_tex = load("res://assets/ui/icons/slide_hangle.png")
 
 	# Columns Container (Left: Audio & Controls, Right: Display & System)
 	var columns_hbox = HBoxContainer.new()

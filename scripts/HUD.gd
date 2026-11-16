@@ -340,7 +340,7 @@ func update_weather_icon(weather_type: String) -> void:
 		return
 		
 	if weather_type == "rain":
-		weather_icon.texture = load("res://assets/ui/ui_adventure/PNG/Default/minimap_icon_exclamation_white.png")
+		weather_icon.texture = load("res://assets/ui/icons/minimap_icon_exclamation_white.png")
 		weather_icon.modulate = Color(0.4, 0.85, 1.0, 1.0)
 	elif weather_type == "eclipse":
 		weather_icon.texture = load("res://assets/ui/achievements/eclipse.png")
@@ -1107,7 +1107,7 @@ func _ready() -> void:
 
 	# Empty - removed injected functions
 	# Slider texture overrides
-	var grab_tex = load("res://assets/ui/kenney_ui_pack/slide_hangle.png")
+	var grab_tex = load("res://assets/ui/icons/slide_hangle.png")
 	if grab_tex:
 		if bgm_slider:
 			bgm_slider.add_theme_icon_override("grabber", grab_tex)
