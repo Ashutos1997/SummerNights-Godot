@@ -14,7 +14,7 @@ All notable changes to the Summer Nights project will be documented in this file
 * Rive-Authored Title Screen Ambient Sheen: Added a calm 45-frame (`5×9`, `1.50s` @ 30fps, `4.5s` loop cycle) diagonal sheen and twinkling star sprite sheet (`assets/ui/vfx/title_sheen_sheet.png`) clipped directly to the `SUMMER` / `NIGHTS` title glyphs via `CLIP_CHILDREN_AND_DRAW` (zero box edges). Disabled under Reduce Motion.
 * Rive-Authored Perk Card Glint VFX: Added a 48-frame (`4×12`, `0.80s` @ 60fps) diagonal sheen, border hairline glint, and corner sparkle sprite sheet (`assets/ui/vfx/card_glint_sheet.png`) inside `DraftingScreen.gd` `700×100` perk cards (gold loop on `[ MAX ROLL! ]`, rarity-tinted entrance sweep on others) and reused on unlocked `AchievementsScreen` / `BuffsScreen` cards (`5.0s` staggered gold sheen). Disabled under Reduce Motion.
 * Rive-Authored Weapon Wheel Lock-On Ring: Added a seamless 60-frame (`10×6`, `1.00s` @ 60fps) rotating 4-tick reticle (`assets/ui/vfx/wheel_lockon_sheet.png`) to `WeaponWheel.gd`, gliding smoothly between hovered unlocked slices in real-time during 0.2× slow-mo (gold standard, cyan Kitsune Blade). Disabled under Reduce Motion.
-* Rive-Authored Button Hover / Focus Glint: Added a minimal 22-frame (`2×11`, `0.37s` @ 60fps, **2.1 KB**) single-bar diagonal sheen (`assets/ui/vfx/btn_glint_sheet.png`) globally inside `UIJuice.gd`, firing once on hover/focus across menu buttons (skipped on cards with `CardGlintVFX`, buttons `<80×24px`, and under Reduce Motion).
+* Rive-Authored Button Hover / Focus Glint: Added a minimal 36-frame (`3×12`, `1.15s` smooth Sine In-Out glide) single-bar diagonal sheen (`assets/ui/vfx/btn_glint_sheet.png`) globally inside `UIJuice.gd`, looping calmly while hovered/focused and fading out smoothly on exit (skipped on cards with `CardGlintVFX`, buttons `<80×24px`, and under Reduce Motion).
 
 ---
 
@@ -403,7 +403,7 @@ All notable changes to the Summer Nights project will be documented in this file
 * Rive 제작 타이틀 화면 엠비언트 쉰 VFX: `SUMMER` / `NIGHTS` 타이틀 글자 형태에 맞춰 클리핑(`CLIP_CHILDREN_AND_DRAW`)되는 45프레임(`5×9`, `1.50초` @ 30fps, `4.5초` 주기) 사선 광택 및 반짝임 스프라이트 시트(`assets/ui/vfx/title_sheen_sheet.png`) 추가. 모션 줄이기 설정 시 비활성화.
 * Rive 제작 특전 카드 글린트 VFX: `DraftingScreen.gd`의 `700×100` 특전 카드에 48프레임(`4×12`, `0.80초` @ 60fps) 사선 광택·테두리 글린트·코너 스파클 스프라이트 시트(`assets/ui/vfx/card_glint_sheet.png`) 추가(`[ MAX ROLL! ]` 골드 루프 / 일반 카드 희귀도 1회 재생), 해금된 업적·버프 카드에도 스태거 골드 광택으로 재사용. 모션 줄이기 설정 시 비활성화.
 * Rive 제작 무기 휠 락온 링 VFX: `WeaponWheel.gd`의 해금된 호버 슬라이스를 따라 부드럽게 이동하는 60프레임(`10×6`, `1.00초` @ 60fps) 회전형 4틱 레티클(`assets/ui/vfx/wheel_lockon_sheet.png`) 추가(0.2× 슬로우 모션 중 실시간 재생, 기본 골드 / 키츠네 블레이드 시안). 모션 줄이기 설정 시 비활성화.
-* Rive 제작 버튼 호버/포커스 글린트 VFX: `UIJuice.gd` 전역 훅으로 메뉴 버튼 호버/포커스 시 1회 재생되는 미니멀 22프레임(`2×11`, `0.37초` @ 60fps, **2.1 KB**) 사선 광택(`assets/ui/vfx/btn_glint_sheet.png`) 추가(특전 카드·초소형 버튼·모션 줄이기 제외).
+* Rive 제작 버튼 호버/포커스 글린트 VFX: `UIJuice.gd` 전역 훅으로 메뉴 버튼 호버/포커스 중 부드럽게 반복(`1.15초` 사인 인아웃 글라이드, 이탈 시 페이드 아웃)되는 미니멀 36프레임(`3×12`) 사선 광택(`assets/ui/vfx/btn_glint_sheet.png`) 추가(특전 카드·초소형 버튼·모션 줄이기 제외).
 
 ---
 

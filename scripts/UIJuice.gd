@@ -69,6 +69,8 @@ func _hook_button(btn: Button) -> void:
 		btn.button_up.connect(_on_btn_hover.bind(btn))
 	if not btn.focus_entered.is_connected(_on_btn_focus_glint):
 		btn.focus_entered.connect(_on_btn_focus_glint.bind(btn))
+	if not btn.focus_exited.is_connected(_on_btn_glint_stop):
+		btn.focus_exited.connect(_on_btn_glint_stop.bind(btn))
 
 func _get_btn_tween(btn: Button) -> Tween:
 	var tw: Tween = btn.get_meta("juice_tween") if btn.has_meta("juice_tween") else null
@@ -96,42 +98,66 @@ func _play_btn_glint(btn: Button) -> void:
 		return
 	if btn.get_node_or_null("CardGlintVFX") != null:
 		return
-	if btn.has_meta("btn_glint_playing") and btn.get_meta("btn_glint_playing"):
-		return
-	btn.set_meta("btn_glint_playing", true)
 	btn.clip_contents = true
 
-	var sp = Sprite2D.new()
-	sp.name = "BtnGlintVFX"
-	sp.texture = BTN_GLINT_TEX
-	sp.hframes = 2
-	sp.vframes = 11
-	sp.frame = 0
+	var sp: Sprite2D = btn.get_node_or_null("BtnGlintVFX")
+	if not is_instance_valid(sp):
+		sp = Sprite2D.new()
+		sp.name = "BtnGlintVFX"
+		sp.texture = BTN_GLINT_TEX
+		sp.hframes = 3
+		sp.vframes = 12
+		sp.frame = 0
+		var mat = CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		sp.material = mat
+		sp.z_index = 2
+		btn.add_child(sp)
+
 	sp.position = btn.size * 0.5
 	sp.scale = Vector2(maxf(0.1, (btn.size.x - 4.0) / 140.0), maxf(0.1, (btn.size.y - 4.0) / 26.0))
-	var mat = CanvasItemMaterial.new()
-	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	sp.material = mat
 	sp.modulate = Color(1.0, 0.90, 0.35, 1.0)
-	sp.z_index = 2
-	btn.add_child(sp)
+	sp.visible = true
 
-	var tw = create_tween().bind_node(btn).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	var old_tw: Tween = btn.get_meta("btn_glint_tween") if btn.has_meta("btn_glint_tween") else null
+	if old_tw and old_tw.is_valid():
+		old_tw.kill()
+
+	var tw = create_tween().set_loops().bind_node(btn).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	btn.set_meta("btn_glint_tween", tw)
 	tw.tween_method(func(f_idx: int):
 		if is_instance_valid(sp):
 			sp.frame = f_idx
-	, 0, 21, 0.37)
+	, 0, 35, 1.15)
 	tw.tween_callback(func():
 		if is_instance_valid(sp):
-			sp.queue_free()
-		if is_instance_valid(btn):
-			btn.set_meta("btn_glint_playing", false)
+			sp.frame = 0
 	)
+	tw.tween_interval(1.60)
+
+func _on_btn_glint_stop(btn: Button) -> void:
+	if not is_instance_valid(btn):
+		return
+	var old_tw: Tween = btn.get_meta("btn_glint_tween") if btn.has_meta("btn_glint_tween") else null
+	if old_tw and old_tw.is_valid():
+		old_tw.kill()
+	var sp: Sprite2D = btn.get_node_or_null("BtnGlintVFX")
+	if is_instance_valid(sp) and sp.visible:
+		var fade_tw = create_tween().bind_node(btn).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		btn.set_meta("btn_glint_tween", fade_tw)
+		fade_tw.tween_property(sp, "modulate:a", 0.0, 0.16).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+		fade_tw.tween_callback(func():
+			if is_instance_valid(sp):
+				sp.visible = false
+				sp.frame = 0
+		)
 
 func _on_btn_normal(btn: Button) -> void:
 	btn.pivot_offset = btn.size / 2.0
 	var tw = _get_btn_tween(btn)
 	tw.tween_property(btn, "scale", Vector2.ONE, 0.15).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	if not btn.has_focus():
+		_on_btn_glint_stop(btn)
 
 func _on_btn_down(btn: Button) -> void:
 	if btn.disabled: return

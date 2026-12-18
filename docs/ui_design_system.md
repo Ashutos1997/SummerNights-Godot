@@ -56,7 +56,7 @@ Design tokens, color palettes, typography, and component specifications for *Sum
 ### Buttons (StyleBoxFlat)
 * **Size:** Minimum `280x52` (or `160x44` in dual clusters), font `22px` (or `16–17px`), `0px` radius.
 * **States:** Normal (40% black, 2px gold border), Hover (20% gold), Pressed (40% gold), Focus (2px gold ring, strict 0px radius).
-* **Juice (`UIJuice.gd`):** 1.03x hover scale, 0.97x press bounce, -18dB audio ticks, and 22-frame (`2×11`, `0.37s` @ 60fps, 2.1 KB) Rive single-bar diagonal sheen (`assets/ui/vfx/btn_glint_sheet.png`) firing once on hover/focus (skipped on perk cards, buttons `<80×24px`, and under Reduce Motion).
+* **Juice (`UIJuice.gd`):** 1.03x hover scale, 0.97x press bounce, -18dB audio ticks, and 36-frame (`3×12`, `1.15s` Sine In-Out) Rive single-bar diagonal sheen (`assets/ui/vfx/btn_glint_sheet.png`) looping calmly while hovered/focused with soft exit fade (skipped on perk cards, buttons `<80×24px`, and under Reduce Motion).
 
 ### Interactive Elements
 * **Weapon Wheel:** 6 slices, 12px gap, 3D previews, stat bars, crit multipliers, and 60-frame (`10×6`, `1.00s` @ 60fps) Rive rotating lock-on ring (`assets/ui/vfx/wheel_lockon_sheet.png`) following hovered unlocked slices (gold/cyan; skipped under Reduce Motion).
