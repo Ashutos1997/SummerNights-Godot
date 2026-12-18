@@ -42,6 +42,20 @@ var catastrom_label: Label = null
 var _prev_weapon_id_for_meter: String = ""
 const METER_CELESTIAL_TEX = preload("res://assets/ui/hud_elements/meter_celestial.svg")
 const METER_CATASTROM_TEX = preload("res://assets/ui/hud_elements/meter_catastrom.svg")
+const METER_READY_AURA_TEX = preload("res://assets/ui/vfx/meter_ready_sheet.png")
+const HIT_BURST_TEX = preload("res://assets/ui/vfx/hit_burst_sheet.png")
+const ALERT_SWEEP_TEX = preload("res://assets/ui/vfx/alert_sweep_sheet.png")
+const GUST_RIPPLE_TEX = preload("res://assets/ui/vfx/gust_ripple_sheet.png")
+const DRONE_SHATTER_TEX = preload("res://assets/ui/vfx/drone_shatter_sheet.png")
+const CARD_GLINT_TEX = preload("res://assets/ui/vfx/card_glint_sheet.png")
+var _gust_ripple_sprite: Sprite2D = null
+var _gust_ripple_tween: Tween = null
+var _catastrom_ready_aura: Sprite2D = null
+var _ice_ready_aura: Sprite2D = null
+var _meter_aura_time: float = 0.0
+var _ice_is_full: bool = false
+var _hit_burst_sprite: Sprite2D = null
+var _hit_burst_tween: Tween = null
 @onready var grab_icon = $HUD/GrabIcon
 
 @onready var toast_container = $HUD/ToastContainer
@@ -342,12 +356,15 @@ func update_weather_icon(weather_type: String) -> void:
 	if weather_type == "rain":
 		weather_icon.texture = load("res://assets/ui/icons/minimap_icon_exclamation_white.png")
 		weather_icon.modulate = Color(0.4, 0.85, 1.0, 1.0)
+		_play_gust_ripple(Color(0.4, 0.85, 1.0, 1.0), false)
 	elif weather_type == "eclipse":
 		weather_icon.texture = load("res://assets/ui/achievements/eclipse.png")
 		weather_icon.modulate = Color(0.85, 0.95, 1.0, 1.0)
+		_play_gust_ripple(Color(0.85, 0.95, 1.0, 1.0), false)
 	elif weather_type == "coronal_eclipse":
 		weather_icon.texture = load("res://assets/ui/icons_weather/eclipse-flare.svg")
 		weather_icon.modulate = Color(0.95, 0.45, 1.0, 1.0)
+		_play_gust_ripple(Color(0.95, 0.35, 1.0, 1.0), true)
 		
 	if _weather_pulse_tween:
 		_weather_pulse_tween.kill()
@@ -586,6 +603,7 @@ func update_wind_indicator(knots: float, direction: float, is_active: bool) -> v
 					wind_direction_label.scale = Vector2(1.25, 1.25)
 					var tw_dir = create_tween()
 					tw_dir.tween_property(wind_direction_label, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BOUNCE)
+				_play_gust_ripple(Color(0.2, 0.85, 1.0, 1.0), direction < 0.0)
 	else:
 		_last_wind_active = false
 		if plate_style:
@@ -679,6 +697,7 @@ func _process(delta: float) -> void:
 					var p_sb = catastrom_plate.get_theme_stylebox("panel") as StyleBoxFlat
 					if p_sb:
 						p_sb.border_color = Color(0.40, 0.95, 1.0, 0.70 + pulse * 0.30)
+				_set_meter_aura_state(true, Color(0.35, 0.95, 1.0, 1.0), delta)
 				catastrom_bar.tint_progress = Color(0.20, 0.88, 1.0, 1.0)
 			elif catastrom_bar.value >= 0.99:
 				if ready_label:
@@ -691,6 +710,7 @@ func _process(delta: float) -> void:
 					var p_sb = catastrom_plate.get_theme_stylebox("panel") as StyleBoxFlat
 					if p_sb:
 						p_sb.border_color = Color(0.35, 0.95, 1.0, 0.6 + pulse * 0.4)
+				_set_meter_aura_state(true, Color(0.35, 0.95, 1.0, 1.0), delta)
 				catastrom_bar.tint_progress = Color(0.18, 0.75, 1.0, 1.0).lerp(Color(0.50, 0.98, 1.0, 1.0), pulse)
 			else:
 				if ready_label:
@@ -699,6 +719,7 @@ func _process(delta: float) -> void:
 					var p_sb = catastrom_plate.get_theme_stylebox("panel") as StyleBoxFlat
 					if p_sb:
 						p_sb.border_color = Color(0.20, 0.70, 0.90, 0.60)
+				_set_meter_aura_state(false, Color.WHITE, delta)
 				catastrom_bar.tint_progress = Color(0.15, 0.70, 0.95, 1.0)
 		else:
 			if catastrom_icon and is_instance_valid(catastrom_icon):
@@ -717,6 +738,7 @@ func _process(delta: float) -> void:
 					var p_sb = catastrom_plate.get_theme_stylebox("panel") as StyleBoxFlat
 					if p_sb:
 						p_sb.border_color = Color(1.0, 0.85, 0.2, 0.6 + pulse * 0.4)
+				_set_meter_aura_state(true, Color(1.0, 0.85, 0.2, 1.0), delta)
 				catastrom_bar.tint_progress = Color(0.60, 0.0, 1.0, 1.0).lerp(Color(0.80, 0.40, 1.0, 1.0), pulse)
 			else:
 				if ready_label:
@@ -725,6 +747,7 @@ func _process(delta: float) -> void:
 					var p_sb = catastrom_plate.get_theme_stylebox("panel") as StyleBoxFlat
 					if p_sb:
 						p_sb.border_color = Color(0.8, 0.4, 1.0, 0.6)
+				_set_meter_aura_state(false, Color.WHITE, delta)
 				catastrom_bar.tint_progress = Color(0.6, 0.0, 1.0, 1.0)
 			
 
@@ -3473,6 +3496,8 @@ func _close_credits() -> void:
 
 
 
+var _toast_burst_tex: Texture2D = null
+
 func _show_toast(kicker_kr: String, kicker_en: String, title_kr: String, title_en: String, desc_kr: String, desc_en: String, icon_path: String, color: Color, default_target_y: float, container: Control, sfx_path: String = "res://assets/audio/sfx/perk_hover.wav") -> void:
 	if not container: return
 	
@@ -3519,6 +3544,7 @@ func _show_toast(kicker_kr: String, kicker_en: String, title_kr: String, title_e
 	# Content Margin Container (Symmetrical 16px horizontal; 10px top, 12px bottom)
 	var margin = MarginContainer.new()
 	margin.name = "ContentMargin"
+	margin.z_index = 2
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	margin.add_theme_constant_override("margin_left", 16)
@@ -3607,6 +3633,7 @@ func _show_toast(kicker_kr: String, kicker_en: String, title_kr: String, title_e
 	# 4. Auto-Dismiss Depletion Bar (1.5px Hairline nested within 4px corner curves)
 	var depletion_bar = ColorRect.new()
 	depletion_bar.name = "DepletionBar"
+	depletion_bar.z_index = 3
 	depletion_bar.color = color
 	depletion_bar.layout_mode = 1
 	depletion_bar.anchors_preset = Control.PRESET_BOTTOM_WIDE
@@ -3647,6 +3674,62 @@ func _show_toast(kicker_kr: String, kicker_en: String, title_kr: String, title_e
 	toast.add_child(sfx)
 	sfx.play()
 	
+	# Rive-authored Toast Burst VFX (clipped inside toast plate, behind IconPlate & TextCol)
+	if not reduce_motion:
+		if _toast_burst_tex == null and ResourceLoader.exists("res://assets/ui/vfx/toast_burst_sheet.png"):
+			_toast_burst_tex = load("res://assets/ui/vfx/toast_burst_sheet.png")
+		if _toast_burst_tex != null:
+			var burst_clip = Control.new()
+			burst_clip.name = "ToastBurstClip"
+			burst_clip.clip_contents = true
+			burst_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			burst_clip.z_index = 1
+			burst_clip.position = Vector2(1.0, 1.0)
+			burst_clip.size = Vector2(custom_w - 2.0, plate_h - 2.0)
+			toast.add_child(burst_clip)
+
+			var burst_atlas = AtlasTexture.new()
+			burst_atlas.atlas = _toast_burst_tex
+			burst_atlas.region = Rect2(0, 0, 128, 128)
+
+			var burst_rect = TextureRect.new()
+			burst_rect.name = "ToastBurstVFX"
+			burst_rect.texture = burst_atlas
+			burst_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			burst_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			burst_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var burst_mat = CanvasItemMaterial.new()
+			burst_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			burst_rect.material = burst_mat
+			burst_rect.modulate = Color(color.r * 2.0, color.g * 2.0, color.b * 2.0, 1.0)
+			# Centered on IconPlate (16px left + 20px half-icon = 36px, vertical center = plate_h / 2)
+			var burst_size = 120.0
+			burst_rect.size = Vector2(burst_size, burst_size)
+			burst_rect.position = Vector2(36.0 - burst_size * 0.5 - 1.0, plate_h * 0.5 - burst_size * 0.5 - 1.0)
+			burst_clip.add_child(burst_rect)
+
+			var tw_burst = create_tween().bind_node(toast).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+			# Primary celebration burst on landing
+			tw_burst.tween_method(func(f_idx: int):
+				if is_instance_valid(burst_atlas):
+					var col_i = f_idx % 8
+					var row_i = f_idx / 8
+					burst_atlas.region = Rect2(col_i * 128, row_i * 128, 128, 128)
+			, 0, 47, 0.85).set_delay(0.24)
+			# Calm rest, then one softer echo pulse (0.65x brightness)
+			tw_burst.tween_interval(1.10)
+			tw_burst.tween_callback(func():
+				if is_instance_valid(burst_rect):
+					burst_rect.modulate = Color(color.r * 1.3, color.g * 1.3, color.b * 1.3, 1.0)
+			)
+			tw_burst.tween_method(func(f_idx: int):
+				if is_instance_valid(burst_atlas):
+					var col_i = f_idx % 8
+					var row_i = f_idx / 8
+					burst_atlas.region = Rect2(col_i * 128, row_i * 128, 128, 128)
+			, 0, 47, 0.85)
+			tw_burst.tween_callback(burst_clip.queue_free)
+
 	# Entrance Animation
 	var tw = create_tween().set_parallel(true).bind_node(toast)
 	tw.tween_property(toast, "position:y", target_y, 0.38).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -4557,13 +4640,125 @@ func _draw_ice_notches() -> void:
 		var x = round((w / float(_current_max_ice_charges)) * float(i))
 		ice_notch_overlay.draw_line(Vector2(x, 2), Vector2(x, h - 2), col, 1.5)
 
+func _ensure_meter_ready_aura(plate: Control) -> Sprite2D:
+	if not is_instance_valid(plate):
+		return null
+	var sp = Sprite2D.new()
+	sp.name = "ReadyAuraVFX"
+	sp.texture = METER_READY_AURA_TEX
+	sp.hframes = 10
+	sp.vframes = 6
+	sp.frame = 0
+	sp.position = Vector2(19, 19)
+	sp.show_behind_parent = true
+	var aura_mat = CanvasItemMaterial.new()
+	aura_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	sp.material = aura_mat
+	sp.visible = false
+	plate.add_child(sp)
+	return sp
+
+func _set_meter_aura_state(catastrom_active: bool, catastrom_color: Color, delta: float) -> void:
+	var any_active = (catastrom_active or _ice_is_full) and not reduce_motion
+	if any_active:
+		_meter_aura_time += delta
+	var f_idx = int(fmod(_meter_aura_time * 60.0, 60.0))
+
+	if is_instance_valid(catastrom_plate):
+		if not is_instance_valid(_catastrom_ready_aura):
+			_catastrom_ready_aura = _ensure_meter_ready_aura(catastrom_plate)
+		if is_instance_valid(_catastrom_ready_aura):
+			_catastrom_ready_aura.visible = catastrom_active and not reduce_motion
+			if _catastrom_ready_aura.visible:
+				_catastrom_ready_aura.modulate = catastrom_color
+				_catastrom_ready_aura.frame = f_idx
+
+	if is_instance_valid(ice_plate):
+		if not is_instance_valid(_ice_ready_aura):
+			_ice_ready_aura = _ensure_meter_ready_aura(ice_plate)
+		if is_instance_valid(_ice_ready_aura):
+			_ice_ready_aura.visible = _ice_is_full and ice_row.visible and not reduce_motion
+			if _ice_ready_aura.visible:
+				_ice_ready_aura.modulate = Color(0.55, 0.92, 1.0, 1.0)
+				_ice_ready_aura.frame = (f_idx + 15) % 60
+
+func _play_gust_ripple(color: Color, flip_horizontal: bool = false) -> void:
+	if reduce_motion or not is_instance_valid(weather_icon_container):
+		return
+	if not is_instance_valid(_gust_ripple_sprite):
+		_gust_ripple_sprite = Sprite2D.new()
+		_gust_ripple_sprite.name = "GustRippleVFX"
+		_gust_ripple_sprite.texture = GUST_RIPPLE_TEX
+		_gust_ripple_sprite.hframes = 4
+		_gust_ripple_sprite.vframes = 12
+		_gust_ripple_sprite.frame = 0
+		_gust_ripple_sprite.position = Vector2(86.0, 22.0)
+		_gust_ripple_sprite.scale = Vector2(170.0 / 172.0, 42.0 / 44.0)
+		_gust_ripple_sprite.visible = false
+		_gust_ripple_sprite.z_index = 0
+		weather_icon_container.add_child(_gust_ripple_sprite)
+
+	if is_instance_valid(_gust_ripple_tween):
+		_gust_ripple_tween.kill()
+	_gust_ripple_sprite.flip_h = flip_horizontal
+	var gust_mat = CanvasItemMaterial.new()
+	gust_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_gust_ripple_sprite.material = gust_mat
+	_gust_ripple_sprite.modulate = Color(color.r * 1.4, color.g * 1.4, color.b * 1.4, 1.0)
+	_gust_ripple_sprite.frame = 0
+	_gust_ripple_sprite.visible = true
+	_gust_ripple_tween = create_tween()
+	_gust_ripple_tween.tween_method(func(f_idx: int):
+		if is_instance_valid(_gust_ripple_sprite):
+			_gust_ripple_sprite.frame = f_idx
+	, 0, 47, 0.80)
+	_gust_ripple_tween.tween_callback(func():
+		if is_instance_valid(_gust_ripple_sprite):
+			_gust_ripple_sprite.visible = false
+	)
+
+func play_hit_burst(color: Color = Color(1.0, 0.85, 0.2, 1.0)) -> void:
+	if reduce_motion or not is_instance_valid(crosshair):
+		return
+	if not is_instance_valid(_hit_burst_sprite):
+		_hit_burst_sprite = Sprite2D.new()
+		_hit_burst_sprite.name = "HitBurstVFX"
+		_hit_burst_sprite.texture = HIT_BURST_TEX
+		_hit_burst_sprite.hframes = 6
+		_hit_burst_sprite.vframes = 3
+		_hit_burst_sprite.frame = 0
+		_hit_burst_sprite.visible = false
+		_hit_burst_sprite.z_index = 5
+		if crosshair is Control:
+			_hit_burst_sprite.position = crosshair.size * 0.5
+		crosshair.add_child(_hit_burst_sprite)
+	elif crosshair is Control:
+		_hit_burst_sprite.position = crosshair.size * 0.5
+
+	if is_instance_valid(_hit_burst_tween):
+		_hit_burst_tween.kill()
+	_hit_burst_sprite.modulate = color
+	_hit_burst_sprite.frame = 0
+	_hit_burst_sprite.visible = true
+	_hit_burst_tween = create_tween()
+	_hit_burst_tween.tween_method(func(f_idx: int):
+		if is_instance_valid(_hit_burst_sprite):
+			_hit_burst_sprite.frame = f_idx
+	, 0, 17, 0.30)
+	_hit_burst_tween.tween_callback(func():
+		if is_instance_valid(_hit_burst_sprite):
+			_hit_burst_sprite.visible = false
+	)
+
 func update_ice_charges(charges: int, max_charges: int) -> void:
 	if max_charges <= 0 or (GameState.is_survival_mode and GameState.current_wave < 2 and charges <= 0):
 		ice_row.visible = false
+		_ice_is_full = false
 		return
 
 	ice_row.visible = true
 	_current_max_ice_charges = max_charges
+	_ice_is_full = (max_charges > 0 and charges >= max_charges)
 
 	# Dim plate and container when completely empty
 	var is_depleted = (charges == 0)
@@ -4651,6 +4846,7 @@ func show_toast(title: String, description: String, icon_input = "", color: Colo
 	# Content Margin Container (Symmetrical 16px horizontal margins)
 	var margin = MarginContainer.new()
 	margin.name = "ContentMargin"
+	margin.z_index = 2
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	margin.add_theme_constant_override("margin_left", 16)
@@ -4753,6 +4949,7 @@ func show_toast(title: String, description: String, icon_input = "", color: Colo
 	# 4. Auto-Dismiss Depletion Bar (1.5px Hairline nested within 4px corner curves)
 	var depletion_bar = ColorRect.new()
 	depletion_bar.name = "DepletionBar"
+	depletion_bar.z_index = 3
 	depletion_bar.color = color
 	depletion_bar.layout_mode = 1
 	depletion_bar.anchors_preset = Control.PRESET_BOTTOM_WIDE
@@ -4778,6 +4975,30 @@ func show_toast(title: String, description: String, icon_input = "", color: Colo
 	panel.modulate.a = 0.0
 	icon_plate.scale = Vector2(0.6, 0.6)
 	
+	# Rive-authored Alert Sweep VFX (follows panel slide-in, behind ContentMargin)
+	if not reduce_motion:
+		var sweep_sp = Sprite2D.new()
+		sweep_sp.name = "AlertSweepVFX"
+		sweep_sp.texture = ALERT_SWEEP_TEX
+		sweep_sp.hframes = 4
+		sweep_sp.vframes = 9
+		sweep_sp.frame = 0
+		sweep_sp.position = Vector2(190.0, 36.0)
+		sweep_sp.scale = Vector2(378.0 / 190.0, 70.0 / 36.0)
+		var sweep_mat = CanvasItemMaterial.new()
+		sweep_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		sweep_sp.material = sweep_mat
+		sweep_sp.modulate = Color(color.r * 2.2, color.g * 2.2, color.b * 2.2, 1.0)
+		sweep_sp.z_index = 1
+		panel.add_child(sweep_sp)
+
+		var tw_sweep = create_tween().bind_node(toast).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		tw_sweep.tween_method(func(f_idx: int):
+			if is_instance_valid(sweep_sp):
+				sweep_sp.frame = f_idx
+		, 0, 35, 0.65).set_delay(0.24)
+		tw_sweep.tween_callback(sweep_sp.queue_free)
+
 	# Entrance Animation
 	var tw = create_tween().set_parallel(true)
 	tw.tween_property(panel, "position:x", 0.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -5187,6 +5408,7 @@ func update_boss_drone_telemetry(active_count: int) -> void:
 					w_tw.tween_property(well, "scale", Vector2(1.22, 1.22), 0.08).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 					w_tw.chain().tween_property(well, "scale", Vector2(1.0, 1.0), 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 					well.add_theme_stylebox_override("panel", dead_style)
+					_play_drone_shatter_vfx(well, Color(0.2, 0.85, 1.0, 1.0))
 
 				var tw = create_tween().set_parallel(true)
 				tw.tween_property(pip, "self_modulate", Color(2.4, 2.4, 2.4), 0.08)
@@ -5203,6 +5425,27 @@ func update_boss_drone_telemetry(active_count: int) -> void:
 	else:
 		_update_boss_shield_label(boss_active_drones, boss_total_drones, false)
 
+func _play_drone_shatter_vfx(target: Control, color: Color, vfx_scale: float = 1.0) -> void:
+	if reduce_motion or GameState.reduce_motion or not is_instance_valid(target):
+		return
+	var sp = Sprite2D.new()
+	sp.name = "DroneShatterVFX"
+	sp.texture = DRONE_SHATTER_TEX
+	sp.hframes = 6
+	sp.vframes = 4
+	sp.frame = 0
+	sp.position = target.size * 0.5
+	sp.scale = Vector2(vfx_scale, vfx_scale)
+	sp.modulate = color
+	sp.z_index = 4
+	target.add_child(sp)
+	var tw = create_tween().bind_node(target)
+	tw.tween_method(func(f_idx: int):
+		if is_instance_valid(sp):
+			sp.frame = f_idx
+	, 0, 23, 0.40)
+	tw.tween_callback(sp.queue_free)
+
 func on_boss_shield_collapsed() -> void:
 	if not boss_telemetry_plate or not boss_telemetry_plate.visible:
 		return
@@ -5216,6 +5459,7 @@ func on_boss_shield_collapsed() -> void:
 		boss_telemetry_plate.add_theme_stylebox_override("panel", c_style)
 
 	if boss_shield_plate:
+		_play_drone_shatter_vfx(boss_shield_plate, Color(1.0, 0.82, 0.18, 1.0), 1.45)
 		var sp_style = boss_shield_plate.get_theme_stylebox("panel") as StyleBoxFlat
 		if sp_style:
 			sp_style = sp_style.duplicate()
@@ -5760,9 +6004,38 @@ func show_achievements_screen() -> void:
 		
 		var margin = MarginContainer.new()
 		margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		margin.z_index = 2
 		margin.add_theme_constant_override("margin_left", 16)
 		margin.add_theme_constant_override("margin_right", 16)
 		panel.add_child(margin)
+
+		if unlocked and not reduce_motion:
+			panel.clip_contents = true
+			var ach_glint = Sprite2D.new()
+			ach_glint.name = "AchGlintVFX"
+			ach_glint.texture = CARD_GLINT_TEX
+			ach_glint.hframes = 4
+			ach_glint.vframes = 12
+			ach_glint.frame = 0
+			ach_glint.position = Vector2(350.0, 50.0)
+			ach_glint.scale = Vector2(698.0 / 350.0, 98.0 / 50.0)
+			var ag_mat = CanvasItemMaterial.new()
+			ag_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			ach_glint.material = ag_mat
+			ach_glint.modulate = Color(1.3, 1.1, 0.35, 1.0)
+			ach_glint.z_index = 1
+			panel.add_child(ach_glint)
+			var ag_tw = create_tween().set_loops().bind_node(panel).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+			ag_tw.tween_interval(randf_range(0.3, 2.2))
+			ag_tw.tween_method(func(f_idx: int):
+				if is_instance_valid(ach_glint):
+					ach_glint.frame = f_idx
+			, 0, 47, 0.85)
+			ag_tw.tween_callback(func():
+				if is_instance_valid(ach_glint):
+					ach_glint.frame = 0
+			)
+			ag_tw.tween_interval(4.20)
 		
 		var hbox = HBoxContainer.new()
 		hbox.add_theme_constant_override("separation", 16)
@@ -6123,9 +6396,38 @@ func show_buffs_screen() -> void:
 		
 		var margin = MarginContainer.new()
 		margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		margin.z_index = 2
 		margin.add_theme_constant_override("margin_left", 16)
 		margin.add_theme_constant_override("margin_right", 16)
 		panel.add_child(margin)
+
+		if unlocked and not reduce_motion:
+			panel.clip_contents = true
+			var ach_glint = Sprite2D.new()
+			ach_glint.name = "AchGlintVFX"
+			ach_glint.texture = CARD_GLINT_TEX
+			ach_glint.hframes = 4
+			ach_glint.vframes = 12
+			ach_glint.frame = 0
+			ach_glint.position = Vector2(350.0, 50.0)
+			ach_glint.scale = Vector2(698.0 / 350.0, 98.0 / 50.0)
+			var ag_mat = CanvasItemMaterial.new()
+			ag_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			ach_glint.material = ag_mat
+			ach_glint.modulate = Color(1.3, 1.1, 0.35, 1.0)
+			ach_glint.z_index = 1
+			panel.add_child(ach_glint)
+			var ag_tw = create_tween().set_loops().bind_node(panel).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+			ag_tw.tween_interval(randf_range(0.3, 2.2))
+			ag_tw.tween_method(func(f_idx: int):
+				if is_instance_valid(ach_glint):
+					ach_glint.frame = f_idx
+			, 0, 47, 0.85)
+			ag_tw.tween_callback(func():
+				if is_instance_valid(ach_glint):
+					ach_glint.frame = 0
+			)
+			ag_tw.tween_interval(4.20)
 		
 		var hbox = HBoxContainer.new()
 		hbox.add_theme_constant_override("separation", 20)

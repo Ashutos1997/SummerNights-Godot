@@ -1,6 +1,7 @@
 extends Node
 
 var _tick_player: AudioStreamPlayer
+const BTN_GLINT_TEX = preload("res://assets/ui/vfx/btn_glint_sheet.png")
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -66,6 +67,8 @@ func _hook_button(btn: Button) -> void:
 		btn.button_down.connect(_on_btn_down.bind(btn))
 	if not btn.button_up.is_connected(_on_btn_hover):
 		btn.button_up.connect(_on_btn_hover.bind(btn))
+	if not btn.focus_entered.is_connected(_on_btn_focus_glint):
+		btn.focus_entered.connect(_on_btn_focus_glint.bind(btn))
 
 func _get_btn_tween(btn: Button) -> Tween:
 	var tw: Tween = btn.get_meta("juice_tween") if btn.has_meta("juice_tween") else null
@@ -80,6 +83,50 @@ func _on_btn_hover(btn: Button) -> void:
 	btn.pivot_offset = btn.size / 2.0
 	var tw = _get_btn_tween(btn)
 	tw.tween_property(btn, "scale", Vector2(1.03, 1.03), 0.15).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	_play_btn_glint(btn)
+
+func _on_btn_focus_glint(btn: Button) -> void:
+	if btn.disabled: return
+	_play_btn_glint(btn)
+
+func _play_btn_glint(btn: Button) -> void:
+	if GameState.reduce_motion or not is_instance_valid(btn):
+		return
+	if btn.size.x < 80.0 or btn.size.y < 24.0:
+		return
+	if btn.get_node_or_null("CardGlintVFX") != null:
+		return
+	if btn.has_meta("btn_glint_playing") and btn.get_meta("btn_glint_playing"):
+		return
+	btn.set_meta("btn_glint_playing", true)
+	btn.clip_contents = true
+
+	var sp = Sprite2D.new()
+	sp.name = "BtnGlintVFX"
+	sp.texture = BTN_GLINT_TEX
+	sp.hframes = 2
+	sp.vframes = 11
+	sp.frame = 0
+	sp.position = btn.size * 0.5
+	sp.scale = Vector2(maxf(0.1, (btn.size.x - 4.0) / 140.0), maxf(0.1, (btn.size.y - 4.0) / 26.0))
+	var mat = CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	sp.material = mat
+	sp.modulate = Color(1.0, 0.90, 0.35, 1.0)
+	sp.z_index = 2
+	btn.add_child(sp)
+
+	var tw = create_tween().bind_node(btn).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_method(func(f_idx: int):
+		if is_instance_valid(sp):
+			sp.frame = f_idx
+	, 0, 21, 0.37)
+	tw.tween_callback(func():
+		if is_instance_valid(sp):
+			sp.queue_free()
+		if is_instance_valid(btn):
+			btn.set_meta("btn_glint_playing", false)
+	)
 
 func _on_btn_normal(btn: Button) -> void:
 	btn.pivot_offset = btn.size / 2.0

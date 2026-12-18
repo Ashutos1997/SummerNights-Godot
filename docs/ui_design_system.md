@@ -33,38 +33,39 @@ Design tokens, color palettes, typography, and component specifications for *Sum
 * **Layout:** Left-aligned 96px margin (except centered Win/End/Lose). 24px vertical separation.
 
 ### Resource Meters
-* **Plates:** 38x38 dark plates (4px radius, 1px border) with 24px screen margins.
+* **Plates:** 38x38 dark plates (4px radius, 1px border) with 24px screen margins. Ready/full Catastrom, Celestial, and Ice plates play a 60-frame (`10×6`, `1.00s` @ 60fps) Rive rounded-square pulse aura (`assets/ui/vfx/meter_ready_sheet.png`) tinted per state (skipped under Reduce Motion).
 * **Gauges:** 200x24 with 10px rounded corners.
   * *Water:* Blue fill; red pulse below 20%.
   * *Ice Burst:* Cyan-frost fill with notch dividers and counter.
   * *Power Up:* Shared gauge (Purple Catastrom or Cyan Celestial) with texture assignment guards preventing redundant redraws.
 
 ### Telemetry & Combat Badges
-* **Unified Aero-Weather Capsule:** 172x44px plate at `y = 92px` (`offset_bottom = 136px`, bottom-aligned with Drone HUD; 4px radius, 1px border, dimmed `0.82` bg `Color(0.03, 0.02, 0.06, 0.82)` matching Drone HUD). Centered HBox (6px gap): vector arrow (`◀`/`▶`/`●`, 14px), 16px knots readout (`19 KTS` / `CALM`), 3-pip gauge (5x16px), 1x20px divider, and 22x22px weather icon. Flashes Cyan `Color(0.2, 0.85, 1.0, 0.95)` with 1.12x scale pop and 1.25x arrow bounce on gusts.
-* **Boss & Drone Telemetry Plate:** Centered plate at `y = 88px` (4px radius, 1px gold border, dimmed `0.82` obsidian-violet bg with `0.88` recessed plates). Horizontally centered `[ ACTIVE DRONES ]` kicker tag and numeric count (`6/6`), 24x24px pip wells (`0.85` bg), 1px vertical divider, and clean bottom-dividerless silhouette.
+* **Unified Aero-Weather Capsule:** 172x44px plate at `y = 92px` (`offset_bottom = 136px`, bottom-aligned with Drone HUD; 4px radius, 1px border, dimmed `0.82` bg `Color(0.03, 0.02, 0.06, 0.82)` matching Drone HUD). Centered HBox (6px gap): vector arrow (`◀`/`▶`/`●`, 14px), 16px knots readout (`19 KTS` / `CALM`), 3-pip gauge (5x16px), 1x20px divider, and 22x22px weather icon. Flashes Cyan `Color(0.2, 0.85, 1.0, 0.95)` with 1.12x scale pop, 1.25x arrow bounce, and directional 48-frame (`4×12`, `0.80s` @ 60fps) Rive gust ripple (`assets/ui/vfx/gust_ripple_sheet.png`, skipped under Reduce Motion).
+* **Boss & Drone Telemetry Plate:** Centered plate at `y = 88px` (4px radius, 1px gold border, dimmed `0.82` obsidian-violet bg with `0.88` recessed plates). Horizontally centered `[ ACTIVE DRONES ]` kicker tag and numeric count (`6/6`), 24x24px pip wells (`0.85` bg) with 24-frame (`6×4`, `0.40s` @ 60fps) Rive hexagonal shatter bursts (`assets/ui/vfx/drone_shatter_sheet.png`, cyan on pip break, gold `1.45×` on shield collapse), 1px vertical divider, and clean bottom-dividerless silhouette.
 * **Weapon Plate:** Bottom-left 44px plate at 24px margin with recessed 38x38px icon frame (4px radius, 1px gold border) and 26x26px icon.
 
 ### Popup Notifications (Toasts)
 * **Form Factor:** Cyberpunk Arcade Plates (4px radius, 1px accent border, softened shadow, dimmed `0.82` bg `Color(0.03, 0.02, 0.06, 0.82)` with recessed `0.88` icon plate).
 * **Audio Routing:** All toasts, popups, and modal chimes strictly route to the dedicated `SFX_UI` audio bus.
-* **Alerts (380x72px):** Right-docked with 3.5s depletion bar, 0.45s slide-fade, and staggered exit.
+* **Alerts (380x72px):** Right-docked with 3.5s depletion bar, 0.45s slide-fade, staggered exit, and subtle 36-frame (`4×9`, `0.60s` @ 60fps) Rive right-to-left glint sweep (`assets/ui/vfx/alert_sweep_sheet.png`, dimmed opacity, skipped under Reduce Motion).
 * **Popups (500x72–88px):** Centered popups for Achievements, Buffs, and New High Score records sliding from `y = -100` to `y = 24.0` / `106.0` (with dynamic vertical stacking).
-* **Icon Plate:** Recessed 40x40px plate with 26x26 vector icon.
+* **Icon Plate:** Recessed 40x40px plate with 26x26 vector icon and clipped 48-frame (`8×6`, `0.80s` @ 60fps) Rive burst sprite sheet (`assets/ui/vfx/toast_burst_sheet.png`) tinted to accent color behind top-center popups (skipped when Reduce Motion is enabled).
+* **Crosshair Hit Burst:** 18-frame (`6×3`, `0.30s` @ 60fps) Rive hit-marker + shockwave burst (`assets/ui/vfx/hit_burst_sheet.png`) tinted Gold on parries and Cyan on shield breaks (skipped under Reduce Motion).
 * **Typography:** 10px kicker tag, 14px header title, 12px description.
 
 ### Buttons (StyleBoxFlat)
 * **Size:** Minimum `280x52` (or `160x44` in dual clusters), font `22px` (or `16–17px`), `0px` radius.
 * **States:** Normal (40% black, 2px gold border), Hover (20% gold), Pressed (40% gold), Focus (2px gold ring, strict 0px radius).
-* **Juice (`UIJuice.gd`):** 1.03x hover scale, 0.97x press bounce, -18dB audio ticks.
+* **Juice (`UIJuice.gd`):** 1.03x hover scale, 0.97x press bounce, -18dB audio ticks, and 22-frame (`2×11`, `0.37s` @ 60fps, 2.1 KB) Rive single-bar diagonal sheen (`assets/ui/vfx/btn_glint_sheet.png`) firing once on hover/focus (skipped on perk cards, buttons `<80×24px`, and under Reduce Motion).
 
 ### Interactive Elements
-* **Weapon Wheel:** 6 slices, 12px gap, 3D previews, stat bars, and crit multipliers.
-* **Drafting Screen:** 3-card deal entrance with rarity badges, `[ MAX ROLL! ]` highlights, and stack warning badges.
-* **Achievement Cards:** 700x100 cards (4px radius, 64x64 icon plate, concentric progress bars).
+* **Weapon Wheel:** 6 slices, 12px gap, 3D previews, stat bars, crit multipliers, and 60-frame (`10×6`, `1.00s` @ 60fps) Rive rotating lock-on ring (`assets/ui/vfx/wheel_lockon_sheet.png`) following hovered unlocked slices (gold/cyan; skipped under Reduce Motion).
+* **Drafting Screen:** 3-card deal entrance with rarity badges, `[ MAX ROLL! ]` highlights, stack warning badges, and 48-frame (`4×12`, `0.80s` @ 60fps) Rive card glint (`assets/ui/vfx/card_glint_sheet.png`, gold loop on `[ MAX ROLL! ]`, rarity-tinted entrance sweep on others; skipped under Reduce Motion).
+* **Achievement Cards:** 700x100 cards (4px radius, 64x64 icon plate, concentric progress bars) with staggered Rive gold glint sheen (`assets/ui/vfx/card_glint_sheet.png`) on unlocked cards (skipped under Reduce Motion).
 * **Settings Screen:** Symmetrical 4x2 arcade modal (880px width, 32px title, hairline divider, 410x38px rows). Left column: Audio (Music/SFX) & Controls (Sensitivity/Vibration). Right column: Display (Fullscreen/Reduce Motion) & System (LangPlate ENG|KOR, Gold Skin). Full gamepad navigation.
 * **Controls Screen:** 880px arcade modal (`z_index = 50`, 8px radius frame, 24px margins). Interactive 880x46px toggle pill (Keyboard vs Xbox) with animated sliding gold highlight, dual SVG layouts, real-time key isolation shaders (`isolate_color_pulse.gdshader`), grouped category legends, and 280x44px Back button.
 * **Pause Menu:** 280px vertical column (16px gap, 44px buttons). Quitting triggers Abandon Run confirmation card (440x180px, 8px radius, 2px gold border, YES/NO with NO default focus).
-* **Title Screen:** Symmetrical horizontal split (840x400) with 340px vertical divider, twin 144x52 stats cards, and mode buttons.
+* **Title Screen:** Symmetrical horizontal split (840x400) with 340px vertical divider, twin 144x52 stats cards, mode buttons, and 45-frame (`5×9`, `1.50s` @ 30fps, `4.5s` cycle) Rive ambient sheen (`assets/ui/vfx/title_sheen_sheet.png`) clipped directly to the `SUMMER`/`NIGHTS` title glyphs (skipped under Reduce Motion).
 * **Timer Glide Intro:** Center countdown (`scale 1.6x`, 2.5s hold) glides (0.85s) into top-right anchor.
 * **Overtime HUD:** Pulsing crimson `[ OVERTIME ]` badge, red score burn feedback, and bankruptcy recap subtitle.
 * **Victory Recap ("SUMMER'S OVER"):**

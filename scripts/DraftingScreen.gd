@@ -2,6 +2,8 @@ extends ColorRect
 
 class_name DraftingScreen
 
+const CARD_GLINT_TEX = preload("res://assets/ui/vfx/card_glint_sheet.png")
+
 signal perk_selected(perk_id: String)
 
 var blur_mat: ShaderMaterial
@@ -241,10 +243,51 @@ func _create_perk_row(perk_data: Variant) -> Control:
 	
 	var margin = MarginContainer.new()
 	margin.set_anchors_preset(PRESET_FULL_RECT)
+	margin.z_index = 2
 	margin.add_theme_constant_override("margin_left", 16)
 	margin.add_theme_constant_override("margin_right", 16)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(margin)
+
+	# Rive-authored Card Glint VFX (clipped inside card, behind text & icon)
+	if not GameState.reduce_motion:
+		btn.clip_contents = true
+		var glint_sp = Sprite2D.new()
+		glint_sp.name = "CardGlintVFX"
+		glint_sp.texture = CARD_GLINT_TEX
+		glint_sp.hframes = 4
+		glint_sp.vframes = 12
+		glint_sp.frame = 0
+		glint_sp.position = Vector2(350.0, 50.0)
+		glint_sp.scale = Vector2(698.0 / 350.0, 98.0 / 50.0)
+		var glint_mat = CanvasItemMaterial.new()
+		glint_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		glint_sp.material = glint_mat
+		var g_col = Color(1.0, 0.85, 0.2, 1.0) if is_max_roll else border_tint
+		glint_sp.modulate = Color(g_col.r * 1.85, g_col.g * 1.85, g_col.b * 1.85, 1.0)
+		glint_sp.z_index = 1
+		btn.add_child(glint_sp)
+
+		var tw_glint = create_tween().bind_node(btn).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		if is_max_roll:
+			tw_glint.set_loops()
+			tw_glint.tween_interval(0.28)
+			tw_glint.tween_method(func(f_idx: int):
+				if is_instance_valid(glint_sp):
+					glint_sp.frame = f_idx
+			, 0, 47, 0.80)
+			tw_glint.tween_callback(func():
+				if is_instance_valid(glint_sp):
+					glint_sp.frame = 0
+			)
+			tw_glint.tween_interval(2.50)
+		else:
+			tw_glint.tween_interval(0.32)
+			tw_glint.tween_method(func(f_idx: int):
+				if is_instance_valid(glint_sp):
+					glint_sp.frame = f_idx
+			, 0, 47, 0.80)
+			tw_glint.tween_callback(glint_sp.queue_free)
 	
 	var hbox = HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 20)

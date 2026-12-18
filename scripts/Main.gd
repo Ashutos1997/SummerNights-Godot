@@ -6470,6 +6470,8 @@ func _spawn_rewrite_floating_text(pos: Vector3) -> void:
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lbl.no_depth_test = true
 	lbl.text = "+REWRITE!"
+	if hud and hud.has_method("play_hit_burst"):
+		hud.play_hit_burst(Color(1.0, 0.85, 0.2, 1.0))
 	lbl.font = preload("res://assets/ui/fonts/Fonts/Kenney Future.ttf")
 	lbl.font_size = 460
 	lbl.modulate = Color(1.0, 0.90, 0.35, 0.98) # Radiant Kitsune gold
@@ -6664,6 +6666,8 @@ func shatter_drone_shield() -> void:
 	is_sun_shielded = false
 	if hud and hud.has_method("on_boss_shield_collapsed"):
 		hud.on_boss_shield_collapsed()
+	if hud and hud.has_method("play_hit_burst"):
+		hud.play_hit_burst(Color(0.2, 0.85, 1.0, 1.0))
 	if is_instance_valid(shield_break_sfx):
 		shield_break_sfx.pitch_scale = 0.85
 		shield_break_sfx.play()
@@ -6732,6 +6736,8 @@ func freeze_sun() -> void:
 		if shield_break_sfx:
 			shield_break_sfx.pitch_scale = randf_range(0.95, 1.05)
 			shield_break_sfx.play()
+		if hud and hud.has_method("play_hit_burst"):
+			hud.play_hit_burst(Color(0.2, 0.85, 1.0, 1.0))
 		else:
 			ice_hit_sfx.play()
 		

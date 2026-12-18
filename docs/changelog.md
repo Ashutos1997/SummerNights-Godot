@@ -2,6 +2,22 @@
 
 All notable changes to the Summer Nights project will be documented in this file.
 
+## [v2.0] - WIP
+
+### Added
+* Rive-Authored Toast Burst VFX: Added a 48-frame (`8×6`, `0.80s` @ 60fps) transparent white sprite sheet (`assets/ui/vfx/toast_burst_sheet.png`) behind `IconPlate` in top-center Achievement, Buff, and High Score popups. Clipped inside the toast plate, dynamically tinted to the popup accent color, and disabled under Reduce Motion.
+* Rive-Authored Meter Ready Aura VFX: Added a 60-frame (`10×6`, `1.00s` @ 60fps seamless loop) rounded-square dual-wave pulse and corner glint sprite sheet (`assets/ui/vfx/meter_ready_sheet.png`) behind the `38×38` Catastrom (gold), Celestial (cyan), and Ice Burst (frost) meter plates when ready/full. Disabled under Reduce Motion.
+* Rive-Authored Crosshair Hit Burst VFX: Added an 18-frame (`6×3`, `0.30s` @ 60fps) hit-marker tick, shockwave ring, and diamond shard sprite sheet (`assets/ui/vfx/hit_burst_sheet.png`) via `HUD.play_hit_burst(color)`, firing gold on `+REWRITE!` parries and cyan on drone/sun shield breaks. Disabled under Reduce Motion.
+* Rive-Authored Right-Docked Alert Sweep VFX: Added a subtle 36-frame (`4×9`, `0.60s` @ 60fps) right-to-left angled glint sweep and docking edge flash (`assets/ui/vfx/alert_sweep_sheet.png`) behind `ContentMargin` in `show_toast()` alerts, tinted to each alert's accent color. Disabled under Reduce Motion.
+* Rive-Authored Aero-Weather Gust Ripple VFX: Added a smooth 48-frame (`4×12`, `0.80s` @ 60fps) directional wind slipstream sweep (`assets/ui/vfx/gust_ripple_sheet.png`) inside `WeatherIconContainer` (`172×44`), flipping horizontally to match wind direction and tinting Cyan (gusts/rain), Silver (eclipse), or Magenta/UV (coronal eclipse). Disabled under Reduce Motion.
+* Rive-Authored Drone Telemetry Pulse VFX: Added a 24-frame (`6×4`, `0.40s` @ 60fps) counter-rotating hexagonal shatter burst (`assets/ui/vfx/drone_shatter_sheet.png`) centered on `BossEncounterHUD` `24×24` drone pip wells when destroyed (cyan) and on the shield plate when collapsed (gold, `1.45×`). Disabled under Reduce Motion.
+* Rive-Authored Title Screen Ambient Sheen: Added a calm 45-frame (`5×9`, `1.50s` @ 30fps, `4.5s` loop cycle) diagonal sheen and twinkling star sprite sheet (`assets/ui/vfx/title_sheen_sheet.png`) clipped directly to the `SUMMER` / `NIGHTS` title glyphs via `CLIP_CHILDREN_AND_DRAW` (zero box edges). Disabled under Reduce Motion.
+* Rive-Authored Perk Card Glint VFX: Added a 48-frame (`4×12`, `0.80s` @ 60fps) diagonal sheen, border hairline glint, and corner sparkle sprite sheet (`assets/ui/vfx/card_glint_sheet.png`) inside `DraftingScreen.gd` `700×100` perk cards (gold loop on `[ MAX ROLL! ]`, rarity-tinted entrance sweep on others) and reused on unlocked `AchievementsScreen` / `BuffsScreen` cards (`5.0s` staggered gold sheen). Disabled under Reduce Motion.
+* Rive-Authored Weapon Wheel Lock-On Ring: Added a seamless 60-frame (`10×6`, `1.00s` @ 60fps) rotating 4-tick reticle (`assets/ui/vfx/wheel_lockon_sheet.png`) to `WeaponWheel.gd`, gliding smoothly between hovered unlocked slices in real-time during 0.2× slow-mo (gold standard, cyan Kitsune Blade). Disabled under Reduce Motion.
+* Rive-Authored Button Hover / Focus Glint: Added a minimal 22-frame (`2×11`, `0.37s` @ 60fps, **2.1 KB**) single-bar diagonal sheen (`assets/ui/vfx/btn_glint_sheet.png`) globally inside `UIJuice.gd`, firing once on hover/focus across menu buttons (skipped on cards with `CardGlintVFX`, buttons `<80×24px`, and under Reduce Motion).
+
+---
+
 ## [v1.9] - 2026-11-16
 
 ### Added
@@ -372,6 +388,22 @@ All notable changes to the Summer Nights project will be documented in this file
 * Weather: Rainstorms, Solar Eclipses.
 * Visuals: 3D stylized ocean, day/night cycle, procedural sun expressions.
 * Accessibility: English/Korean localization, Reduce Motion setting.
+
+---
+
+## [v2.0] - WIP
+
+### 추가됨 (Added)
+* Rive 제작 토스트 버스트 VFX: 상단 중앙 업적, 버프, 최고 기록 팝업의 아이콘 플레이트 뒤에 48프레임(`8×6`, `0.80초` @ 60fps) 투명 화이트 스프라이트 시트(`assets/ui/vfx/toast_burst_sheet.png`) 추가. 팝업 테두리 내부로 클리핑되며 알림 액센트 컬러로 자동 틴트되고, 모션 줄이기(Reduce Motion) 설정 시 비활성화.
+* Rive 제작 궁극기/충전 준비 오라 VFX: 카타스트롬(골드), 셀레스티얼(시안), 아이스 버스트(프로스트)가 준비/완충 상태일 때 `38×38` 미터 플레이트 뒤에 60프레임(`10×6`, `1.00초` @ 60fps 무한 루프) 라운드 스퀘어 이중 파동 및 코너 글린트 스프라이트 시트(`assets/ui/vfx/meter_ready_sheet.png`) 추가. 모션 줄이기 설정 시 비활성화.
+* Rive 제작 크로스헤어 히트 버스트 VFX: `+REWRITE!` 패링(골드) 및 드론/태양 실드 파괴(시안) 시 크로스헤어 중앙에 18프레임(`6×3`, `0.30초` @ 60fps) 히트 마커 틱·충격파 링·다이아몬드 샤드 스프라이트 시트(`assets/ui/vfx/hit_burst_sheet.png`) 출력(`HUD.play_hit_burst`). 모션 줄이기 설정 시 비활성화.
+* Rive 제작 우측 알림 스윕 VFX: `show_toast()` 우측 알림 카드 진입 시 텍스트 뒤에서 우→좌로 흐르는 은은한 36프레임(`4×9`, `0.60초` @ 60fps) 사선 글린트 스윕 및 우측 도킹 플래시(`assets/ui/vfx/alert_sweep_sheet.png`) 추가. 알림 액센트 컬러로 자동 틴트되며 모션 줄이기 설정 시 비활성화.
+* Rive 제작 기상·돌풍 리플 VFX: 돌풍 시작 및 기상 이변 시 `WeatherIconContainer`(`172×44`) 내부에 부드러운 48프레임(`4×12`, `0.80초` @ 60fps) 방향성 슬립스트림 스윕(`assets/ui/vfx/gust_ripple_sheet.png`) 출력. 바람 방향에 맞춰 좌우 반전(`flip_h`)되며 돌풍/폭우(시안), 일식(실버), 코로나 일식(마젠타/UV) 컬러로 틴트. 모션 줄이기 설정 시 비활성화.
+* Rive 제작 드론 텔레메트리 펄스 VFX: `BossEncounterHUD`의 `24×24` 드론 핍 파괴 시(시안) 및 실드 붕괴 시(골드, `1.45×`) 24프레임(`6×4`, `0.40초` @ 60fps) 역회전 육각형 충격파 버스트(`assets/ui/vfx/drone_shatter_sheet.png`) 출력. 모션 줄이기 설정 시 비활성화.
+* Rive 제작 타이틀 화면 엠비언트 쉰 VFX: `SUMMER` / `NIGHTS` 타이틀 글자 형태에 맞춰 클리핑(`CLIP_CHILDREN_AND_DRAW`)되는 45프레임(`5×9`, `1.50초` @ 30fps, `4.5초` 주기) 사선 광택 및 반짝임 스프라이트 시트(`assets/ui/vfx/title_sheen_sheet.png`) 추가. 모션 줄이기 설정 시 비활성화.
+* Rive 제작 특전 카드 글린트 VFX: `DraftingScreen.gd`의 `700×100` 특전 카드에 48프레임(`4×12`, `0.80초` @ 60fps) 사선 광택·테두리 글린트·코너 스파클 스프라이트 시트(`assets/ui/vfx/card_glint_sheet.png`) 추가(`[ MAX ROLL! ]` 골드 루프 / 일반 카드 희귀도 1회 재생), 해금된 업적·버프 카드에도 스태거 골드 광택으로 재사용. 모션 줄이기 설정 시 비활성화.
+* Rive 제작 무기 휠 락온 링 VFX: `WeaponWheel.gd`의 해금된 호버 슬라이스를 따라 부드럽게 이동하는 60프레임(`10×6`, `1.00초` @ 60fps) 회전형 4틱 레티클(`assets/ui/vfx/wheel_lockon_sheet.png`) 추가(0.2× 슬로우 모션 중 실시간 재생, 기본 골드 / 키츠네 블레이드 시안). 모션 줄이기 설정 시 비활성화.
+* Rive 제작 버튼 호버/포커스 글린트 VFX: `UIJuice.gd` 전역 훅으로 메뉴 버튼 호버/포커스 시 1회 재생되는 미니멀 22프레임(`2×11`, `0.37초` @ 60fps, **2.1 KB**) 사선 광택(`assets/ui/vfx/btn_glint_sheet.png`) 추가(특전 카드·초소형 버튼·모션 줄이기 제외).
 
 ---
 

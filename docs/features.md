@@ -69,12 +69,12 @@ Master record of implemented features, mechanics, and systems in *Summer Nights*
 * **Retro Filters:** Post-processing shaders (Retro Colors, Dithering, PS1 Shading, Heatwave 1984).
 
 ## 7. UI & Game Feel
-* **Menus:** Gold borders, 96px margins, Gamepad navigation, fullscreen default, and `z_index = 50` elevation.
+* **Menus:** Gold borders, 96px margins, Gamepad navigation, fullscreen default, `z_index = 50` elevation, and global 22-frame Rive hover/focus sheen on buttons via `UIJuice.gd`.
 * **Settings:** Symmetrical 4x2 arcade modal (880px) splitting audio/controls and display/system across dual columns with full gamepad navigation.
-* **Toasts & Popups:** Cyberpunk Arcade Plates (4px radius, 1px border, dimmed 0.82 bg, 40x40 icon plates, 1.5px depletion bars).
+* **Toasts & Popups:** Cyberpunk Arcade Plates (4px radius, 1px border, dimmed 0.82 bg, 40x40 icon plates, 1.5px depletion bars) with Rive-authored 48-frame clipped burst VFX behind top-center popups, 36-frame dimmed alert sweep on right-docked alerts, 60-frame ready aura behind full/ready meter plates, and 18-frame crosshair hit burst on parries/shield breaks (accent-tinted, respects Reduce Motion).
 * **Timer Glide Intro:** Round-start timer displays in screen center (`scale 1.6x`, 2.5s hold), then glides (0.85s) into top-right HUD anchor.
-* **Telemetry HUDs (Weather & Drone):** Horizontally centered Drone HUD (`y = 88px`) and top-right Aero-Weather Capsule (`y = 92px`) styled with matching dimmed 0.82 bg plates, aligned flush along their bottom margins.
-* **Title Screen:** Symmetrical horizontal split (title, stats cards, mode buttons, dedicated Controls and Settings modals, version footer).
+* **Telemetry HUDs (Weather & Drone):** Horizontally centered Drone HUD (`y = 88px`) and top-right Aero-Weather Capsule (`y = 92px`) styled with matching dimmed 0.82 bg plates, aligned flush along their bottom margins, with directional 48-frame Rive gust ripple VFX and 24-frame hexagonal drone shatter bursts.
+* **Title Screen:** Symmetrical horizontal split (title with clipped 45-frame Rive ambient sheen, stats cards, mode buttons, dedicated Controls and Settings modals, version footer).
 * **Controls Modal:** 880px bilingual modal (Keyboard vs. Xbox Controller toggle, real-time key isolation shaders, grouped control legends).
 * **Abandon Run Modal:** Confirmation dialog (440x180px) intercepting "Main Menu" quits with safe NO default focus.
 * **Victory Recap ("SUMMER'S OVER"):** Normal Mode completion screen showing levels cleared, clear time, final score, unlock milestones, and retry/menu buttons.

@@ -64,6 +64,9 @@ var target_arrow_angle: float = -PI/2
 var arrow_anim: float = 0.0
 var target_arrow_anim: float = 0.0
 var last_hovered_locked: bool = false
+const WHEEL_LOCKON_TEX = preload("res://assets/ui/vfx/wheel_lockon_sheet.png")
+var _lockon_sprite: Sprite2D = null
+var _lockon_time: float = 0.0
 
 func _ready() -> void:
 	weapons = GameState.WEAPONS.keys()
@@ -668,6 +671,38 @@ func _process(delta: float) -> void:
 		_update_info_panel(selected_index)
 	else:
 		text_panel.hide()
+
+	# Rive-authored Hover Lock-On Ring (real-time during 0.2x slow-mo)
+	if not is_instance_valid(_lockon_sprite):
+		_lockon_sprite = Sprite2D.new()
+		_lockon_sprite.name = "LockOnRingVFX"
+		_lockon_sprite.texture = WHEEL_LOCKON_TEX
+		_lockon_sprite.hframes = 10
+		_lockon_sprite.vframes = 6
+		_lockon_sprite.frame = 0
+		_lockon_sprite.scale = Vector2(1.25, 1.25)
+		var lock_mat = CanvasItemMaterial.new()
+		lock_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_lockon_sprite.material = lock_mat
+		_lockon_sprite.visible = false
+		_lockon_sprite.z_index = 2
+		add_child(_lockon_sprite)
+
+	if selected_index >= 0 and not last_hovered_locked and not GameState.reduce_motion:
+		_lockon_time += actual_delta
+		var sel_angle = selected_index * slice_size - PI / 2.0
+		var lock_target = center + Vector2(cos(sel_angle), sin(sel_angle)) * radius
+		if not _lockon_sprite.visible:
+			_lockon_sprite.position = lock_target
+		else:
+			_lockon_sprite.position = _lockon_sprite.position.lerp(lock_target, minf(1.0, 18.0 * actual_delta))
+		var w_id_sel = weapons[selected_index]
+		var l_col = Color(0.2, 0.85, 1.0, 1.0) if w_id_sel == "kitsune_blade" else Color(1.0, 0.85, 0.2, 1.0)
+		_lockon_sprite.modulate = Color(l_col.r * 1.35, l_col.g * 1.35, l_col.b * 1.35, 1.0)
+		_lockon_sprite.frame = int(fmod(_lockon_time * 60.0, 60.0))
+		_lockon_sprite.visible = true
+	else:
+		_lockon_sprite.visible = false
 		
 	queue_redraw()
 

@@ -3,6 +3,8 @@ extends Control
 @onready var color_rect = $ColorRect
 @onready var title_lbl = $ColorRect/HBoxContainer/LeftColumn/Title
 @onready var title2_lbl = $ColorRect/HBoxContainer/LeftColumn/Title2
+const TITLE_SHEEN_TEX = preload("res://assets/ui/vfx/title_sheen_sheet.png")
+const CARD_GLINT_TEX = preload("res://assets/ui/vfx/card_glint_sheet.png")
 @onready var subtitle_lbl = $ColorRect/HBoxContainer/LeftColumn/Subtitle
 @onready var normal_btn = $ColorRect/HBoxContainer/RightColumn/ButtonsBox/NormalBtn
 @onready var survival_btn = $ColorRect/HBoxContainer/RightColumn/ButtonsBox/SurvivalBtn
@@ -179,11 +181,47 @@ func _on_splash_border_draw() -> void:
 		if draw_pts.size() >= 2:
 			splash_border_drawer.draw_polyline(draw_pts, Color(1.0, 0.85, 0.2, 0.4), 2.0, true)
 
+func _setup_title_sheen(lbl: Label, start_delay: float) -> void:
+	if not is_instance_valid(lbl) or GameState.reduce_motion:
+		return
+	lbl.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	var atlas = AtlasTexture.new()
+	atlas.atlas = TITLE_SHEEN_TEX
+	atlas.region = Rect2(0, 0, 160, 48)
+
+	var sheen = TextureRect.new()
+	sheen.name = "AmbientSheenVFX"
+	sheen.texture = atlas
+	sheen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sheen.stretch_mode = TextureRect.STRETCH_SCALE
+	sheen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sheen_mat = CanvasItemMaterial.new()
+	sheen_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	sheen.material = sheen_mat
+	sheen.modulate = Color(2.6, 2.5, 2.1, 1.0)
+	sheen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lbl.add_child(sheen)
+
+	var tw = create_tween().set_loops().bind_node(lbl)
+	tw.tween_interval(start_delay)
+	tw.tween_method(func(f_idx: int):
+		if is_instance_valid(atlas):
+			atlas.region = Rect2((f_idx % 5) * 160, (f_idx / 5) * 48, 160, 48)
+	, 0, 44, 1.50)
+	tw.tween_callback(func():
+		if is_instance_valid(atlas):
+			atlas.region = Rect2(0, 0, 160, 48)
+	)
+	tw.tween_interval(maxf(0.1, 3.0 - start_delay))
+
 func _ready() -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 	if splash_border_drawer:
 		splash_border_drawer.draw.connect(_on_splash_border_draw)
+
+	_setup_title_sheen(title_lbl, 0.3)
+	_setup_title_sheen(title2_lbl, 0.55)
 
 	if lang_btn:
 		lang_btn.pressed.connect(_on_lang_btn_pressed)
@@ -865,9 +903,38 @@ func _show_achievements() -> void:
 		panel.add_theme_stylebox_override("panel", style)
 		var margin = MarginContainer.new()
 		margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		margin.z_index = 2
 		margin.add_theme_constant_override("margin_left", 16)
 		margin.add_theme_constant_override("margin_right", 16)
 		panel.add_child(margin)
+
+		if unlocked and not GameState.reduce_motion:
+			panel.clip_contents = true
+			var ach_glint = Sprite2D.new()
+			ach_glint.name = "AchGlintVFX"
+			ach_glint.texture = CARD_GLINT_TEX
+			ach_glint.hframes = 4
+			ach_glint.vframes = 12
+			ach_glint.frame = 0
+			ach_glint.position = Vector2(350.0, 50.0)
+			ach_glint.scale = Vector2(698.0 / 350.0, 98.0 / 50.0)
+			var ag_mat = CanvasItemMaterial.new()
+			ag_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			ach_glint.material = ag_mat
+			ach_glint.modulate = Color(1.3, 1.1, 0.35, 1.0)
+			ach_glint.z_index = 1
+			panel.add_child(ach_glint)
+			var ag_tw = create_tween().set_loops().bind_node(panel).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+			ag_tw.tween_interval(randf_range(0.3, 2.2))
+			ag_tw.tween_method(func(f_idx: int):
+				if is_instance_valid(ach_glint):
+					ach_glint.frame = f_idx
+			, 0, 47, 0.85)
+			ag_tw.tween_callback(func():
+				if is_instance_valid(ach_glint):
+					ach_glint.frame = 0
+			)
+			ag_tw.tween_interval(4.20)
 		
 		var hbox = HBoxContainer.new()
 		hbox.add_theme_constant_override("separation", 16)
