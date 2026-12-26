@@ -2,7 +2,7 @@
 
 All notable changes to the Summer Nights project will be documented in this file.
 
-## [v2.0] - WIP
+## [v2.0] - 2026-12-26
 
 ### Added
 * Rive-Authored Toast Burst VFX: Added a 48-frame (`8×6`, `0.80s` @ 60fps) transparent white sprite sheet (`assets/ui/vfx/toast_burst_sheet.png`) behind `IconPlate` in top-center Achievement, Buff, and High Score popups. Clipped inside the toast plate, dynamically tinted to the popup accent color, and disabled under Reduce Motion.
@@ -399,7 +399,7 @@ All notable changes to the Summer Nights project will be documented in this file
 
 ---
 
-## [v2.0] - WIP
+## [v2.0] - 2026-12-26
 
 ### 추가됨 (Added)
 * Rive 제작 토스트 버스트 VFX: 상단 중앙 업적, 버프, 최고 기록 팝업의 아이콘 플레이트 뒤에 48프레임(`8×6`, `0.80초` @ 60fps) 투명 화이트 스프라이트 시트(`assets/ui/vfx/toast_burst_sheet.png`) 추가. 팝업 테두리 내부로 클리핑되며 알림 액센트 컬러로 자동 틴트되고, 모션 줄이기(Reduce Motion) 설정 시 비활성화.
