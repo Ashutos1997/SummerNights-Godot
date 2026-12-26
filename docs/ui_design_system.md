@@ -71,7 +71,7 @@ Design tokens, color palettes, typography, and component specifications for *Sum
 * **Victory Recap ("SUMMER'S OVER"):**
   * *Title:* Single-line 56px EN / 50px KR Cyber Gold with 10px shadow outline.
   * *Subtitle:* 14px EN / 15px KR off-white with 2px outline.
-  * *Divider:* Twin 48x1.5px amber hairlines flanking 11px diamond symbol `◇`.
+  * *Divider:* Twin 48x1.5px amber hairlines flanking 11px diamond symbol `◇` with calm looping gold Rive halo pulse (`toast_burst_sheet.png`, `0.85×`, skipped under Reduce Motion).
   * *Milestone Tag:* 12px EN / 13px KR Neon Cyan with 4px shadow outline.
   * *Telemetry Grid (344px):* Levels Cleared (`6 / 6`), Clear Time (`MM:SS`), Final Score climax (22px EN / 19px KR Cyber Gold).
   * *Buttons (344px):* Dual 160x44px buttons (`[ PLAY AGAIN ]`, `[ MAIN MENU ]`) with 24px gap.

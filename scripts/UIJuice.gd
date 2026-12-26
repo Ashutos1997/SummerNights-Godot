@@ -2,6 +2,7 @@ extends Node
 
 var _tick_player: AudioStreamPlayer
 const BTN_GLINT_TEX = preload("res://assets/ui/vfx/btn_glint_sheet.png")
+var _shared_add_mat: CanvasItemMaterial = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -108,9 +109,10 @@ func _play_btn_glint(btn: Button) -> void:
 		sp.hframes = 3
 		sp.vframes = 12
 		sp.frame = 0
-		var mat = CanvasItemMaterial.new()
-		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-		sp.material = mat
+		if _shared_add_mat == null:
+			_shared_add_mat = CanvasItemMaterial.new()
+			_shared_add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		sp.material = _shared_add_mat
 		sp.z_index = 2
 		btn.add_child(sp)
 

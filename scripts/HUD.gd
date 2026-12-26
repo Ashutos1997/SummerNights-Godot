@@ -48,6 +48,16 @@ const ALERT_SWEEP_TEX = preload("res://assets/ui/vfx/alert_sweep_sheet.png")
 const GUST_RIPPLE_TEX = preload("res://assets/ui/vfx/gust_ripple_sheet.png")
 const DRONE_SHATTER_TEX = preload("res://assets/ui/vfx/drone_shatter_sheet.png")
 const CARD_GLINT_TEX = preload("res://assets/ui/vfx/card_glint_sheet.png")
+const TOAST_BURST_TEX = preload("res://assets/ui/vfx/toast_burst_sheet.png")
+const WEATHER_SUN_TEX = preload("res://assets/ui/icons/sun.svg")
+const WEATHER_RAIN_TEX = preload("res://assets/ui/icons/minimap_icon_exclamation_white.png")
+const WEATHER_ECLIPSE_TEX = preload("res://assets/ui/achievements/eclipse.png")
+const WEATHER_CORONAL_TEX = preload("res://assets/ui/icons_weather/eclipse-flare.svg")
+const BOSS_SHIELD_ICON_TEX = preload("res://assets/ui/icons/icon_shield_drone.svg")
+const BOSS_HARMONIC_ICON_TEX = preload("res://assets/ui/icons/icon_harmonic_tether.svg")
+const BOSS_DRONE_PIP_TEX = preload("res://assets/ui/icons/icon_drone_pip.svg")
+const SFX_PERK_HOVER = preload("res://assets/audio/sfx/perk_hover.wav")
+var _shared_add_mat: CanvasItemMaterial = null
 var _gust_ripple_sprite: Sprite2D = null
 var _gust_ripple_tween: Tween = null
 var _catastrom_ready_aura: Sprite2D = null
@@ -343,7 +353,7 @@ func update_weather_icon(weather_type: String) -> void:
 	weather_icon_container.visible = true
 	
 	if weather_type == "none":
-		weather_icon.texture = load("res://assets/ui/icons/sun.svg")
+		weather_icon.texture = WEATHER_SUN_TEX
 		weather_icon.modulate = Color(1.0, 0.85, 0.25, 1.0)
 		if _weather_pulse_tween:
 			_weather_pulse_tween.kill()
@@ -354,15 +364,15 @@ func update_weather_icon(weather_type: String) -> void:
 		return
 		
 	if weather_type == "rain":
-		weather_icon.texture = load("res://assets/ui/icons/minimap_icon_exclamation_white.png")
+		weather_icon.texture = WEATHER_RAIN_TEX
 		weather_icon.modulate = Color(0.4, 0.85, 1.0, 1.0)
 		_play_gust_ripple(Color(0.4, 0.85, 1.0, 1.0), false)
 	elif weather_type == "eclipse":
-		weather_icon.texture = load("res://assets/ui/achievements/eclipse.png")
+		weather_icon.texture = WEATHER_ECLIPSE_TEX
 		weather_icon.modulate = Color(0.85, 0.95, 1.0, 1.0)
 		_play_gust_ripple(Color(0.85, 0.95, 1.0, 1.0), false)
 	elif weather_type == "coronal_eclipse":
-		weather_icon.texture = load("res://assets/ui/icons_weather/eclipse-flare.svg")
+		weather_icon.texture = WEATHER_CORONAL_TEX
 		weather_icon.modulate = Color(0.95, 0.45, 1.0, 1.0)
 		_play_gust_ripple(Color(0.95, 0.35, 1.0, 1.0), true)
 		
@@ -1740,7 +1750,7 @@ func _apply_language(lang: String) -> void:
 	GameState.language = lang
 	var is_kr := lang == "KR"
 	var font: Font = galmuri_font if is_kr else kenney_font
-	var body_font: Font = galmuri_font if is_kr else load("res://assets/fonts/Inter-Medium.ttf")
+	var body_font: Font = galmuri_font if is_kr else inter_font
 
 	# ── Gameplay HUD (Galmuri11 22px matches Kenney Future 22px at 26px line height) ──
 	if heat_label:
@@ -3210,6 +3220,38 @@ func show_end_screen() -> void:
 	var tw = create_tween()
 	tw.set_ease(Tween.EASE_OUT)
 	tw.tween_property(end_screen, "modulate:a", 1.0, 0.4)
+
+	# Rive-authored Victory Recap diamond glint (reuses toast_burst_sheet.png)
+	if not reduce_motion and is_instance_valid(end_diamond_lbl):
+		if _toast_burst_tex == null and ResourceLoader.exists("res://assets/ui/vfx/toast_burst_sheet.png"):
+			_toast_burst_tex = load("res://assets/ui/vfx/toast_burst_sheet.png")
+		if _toast_burst_tex != null:
+			var old_g = end_diamond_lbl.get_node_or_null("VictoryDiamondGlint")
+			if is_instance_valid(old_g):
+				old_g.queue_free()
+			var d_sp = Sprite2D.new()
+			d_sp.name = "VictoryDiamondGlint"
+			d_sp.texture = TOAST_BURST_TEX
+			d_sp.hframes = 8
+			d_sp.vframes = 6
+			d_sp.frame = 0
+			d_sp.position = end_diamond_lbl.size * 0.5
+			d_sp.scale = Vector2(0.85, 0.85)
+			d_sp.show_behind_parent = true
+			d_sp.material = _get_shared_add_mat()
+			d_sp.modulate = Color(1.6, 1.35, 0.35, 1.0)
+			end_diamond_lbl.add_child(d_sp)
+			var d_tw = create_tween().set_loops().bind_node(d_sp).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+			d_tw.tween_interval(0.35)
+			d_tw.tween_method(func(f_idx: int):
+				if is_instance_valid(d_sp):
+					d_sp.frame = f_idx
+			, 0, 47, 0.90)
+			d_tw.tween_callback(func():
+				if is_instance_valid(d_sp):
+					d_sp.frame = 0
+			)
+			d_tw.tween_interval(2.40)
 	
 	if end_play_again_btn:
 		end_play_again_btn.grab_focus()
@@ -3689,7 +3731,7 @@ func _show_toast(kicker_kr: String, kicker_en: String, title_kr: String, title_e
 			toast.add_child(burst_clip)
 
 			var burst_atlas = AtlasTexture.new()
-			burst_atlas.atlas = _toast_burst_tex
+			burst_atlas.atlas = TOAST_BURST_TEX
 			burst_atlas.region = Rect2(0, 0, 128, 128)
 
 			var burst_rect = TextureRect.new()
@@ -3698,9 +3740,7 @@ func _show_toast(kicker_kr: String, kicker_en: String, title_kr: String, title_e
 			burst_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			burst_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			burst_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var burst_mat = CanvasItemMaterial.new()
-			burst_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-			burst_rect.material = burst_mat
+			burst_rect.material = _get_shared_add_mat()
 			burst_rect.modulate = Color(color.r * 2.0, color.g * 2.0, color.b * 2.0, 1.0)
 			# Centered on IconPlate (16px left + 20px half-icon = 36px, vertical center = plate_h / 2)
 			var burst_size = 120.0
@@ -4178,7 +4218,7 @@ func _build_recap_stat_row(icon_path: String, label_text: String, value_text: St
 	name_lbl.text = label_text
 	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	name_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var body_font = galmuri_font if is_kr else load("res://assets/fonts/Inter-Medium.ttf")
+	var body_font = galmuri_font if is_kr else inter_font
 	_style_lbl(name_lbl, 16 if is_kr else 15, Color(1.0, 1.0, 1.0, 0.85), 2, Color.BLACK, body_font)
 	row.add_child(name_lbl)
 	
@@ -4640,6 +4680,12 @@ func _draw_ice_notches() -> void:
 		var x = round((w / float(_current_max_ice_charges)) * float(i))
 		ice_notch_overlay.draw_line(Vector2(x, 2), Vector2(x, h - 2), col, 1.5)
 
+func _get_shared_add_mat() -> CanvasItemMaterial:
+	if _shared_add_mat == null:
+		_shared_add_mat = CanvasItemMaterial.new()
+		_shared_add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return _shared_add_mat
+
 func _ensure_meter_ready_aura(plate: Control) -> Sprite2D:
 	if not is_instance_valid(plate):
 		return null
@@ -4651,9 +4697,7 @@ func _ensure_meter_ready_aura(plate: Control) -> Sprite2D:
 	sp.frame = 0
 	sp.position = Vector2(19, 19)
 	sp.show_behind_parent = true
-	var aura_mat = CanvasItemMaterial.new()
-	aura_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	sp.material = aura_mat
+	sp.material = _get_shared_add_mat()
 	sp.visible = false
 	plate.add_child(sp)
 	return sp
@@ -4701,9 +4745,7 @@ func _play_gust_ripple(color: Color, flip_horizontal: bool = false) -> void:
 	if is_instance_valid(_gust_ripple_tween):
 		_gust_ripple_tween.kill()
 	_gust_ripple_sprite.flip_h = flip_horizontal
-	var gust_mat = CanvasItemMaterial.new()
-	gust_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	_gust_ripple_sprite.material = gust_mat
+	_gust_ripple_sprite.material = _get_shared_add_mat()
 	_gust_ripple_sprite.modulate = Color(color.r * 1.4, color.g * 1.4, color.b * 1.4, 1.0)
 	_gust_ripple_sprite.frame = 0
 	_gust_ripple_sprite.visible = true
@@ -4964,11 +5006,12 @@ func show_toast(title: String, description: String, icon_input = "", color: Colo
 	
 	# Audio feedback
 	var audio = AudioStreamPlayer.new()
-	audio.stream = load("res://assets/audio/sfx/perk_hover.wav")
+	audio.stream = SFX_PERK_HOVER
 	audio.volume_db = -8.0
 	audio.bus = "SFX_UI"
 	add_child(audio)
 	audio.play()
+	audio.finished.connect(audio.queue_free)
 	
 	# Initial entrance state
 	panel.position.x = 400.0
@@ -4985,9 +5028,7 @@ func show_toast(title: String, description: String, icon_input = "", color: Colo
 		sweep_sp.frame = 0
 		sweep_sp.position = Vector2(190.0, 36.0)
 		sweep_sp.scale = Vector2(378.0 / 190.0, 70.0 / 36.0)
-		var sweep_mat = CanvasItemMaterial.new()
-		sweep_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-		sweep_sp.material = sweep_mat
+		sweep_sp.material = _get_shared_add_mat()
 		sweep_sp.modulate = Color(color.r * 2.2, color.g * 2.2, color.b * 2.2, 1.0)
 		sweep_sp.z_index = 1
 		panel.add_child(sweep_sp)
@@ -5153,7 +5194,7 @@ func _init_boss_telemetry_hud() -> void:
 
 	boss_shield_icon = TextureRect.new()
 	boss_shield_icon.name = "ShieldIcon"
-	boss_shield_icon.texture = load("res://assets/ui/icons/icon_shield_drone.svg")
+	boss_shield_icon.texture = BOSS_SHIELD_ICON_TEX
 	boss_shield_icon.custom_minimum_size = Vector2(20, 20)
 	boss_shield_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	boss_shield_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -5252,7 +5293,7 @@ func _init_boss_telemetry_hud() -> void:
 
 	boss_harmonic_icon = TextureRect.new()
 	boss_harmonic_icon.name = "HarmonicIcon"
-	boss_harmonic_icon.texture = load("res://assets/ui/icons/icon_harmonic_tether.svg")
+	boss_harmonic_icon.texture = BOSS_HARMONIC_ICON_TEX
 	boss_harmonic_icon.custom_minimum_size = Vector2(18, 18)
 	boss_harmonic_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	boss_harmonic_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -5324,7 +5365,7 @@ func show_boss_drone_telemetry(total_drones: int, has_harmonic: bool = false, te
 	boss_pip_wells.clear()
 	boss_pips.clear()
 
-	var pip_tex = load("res://assets/ui/icons/icon_drone_pip.svg")
+	var pip_tex = BOSS_DRONE_PIP_TEX
 	for i in range(total_drones):
 		var well = PanelContainer.new()
 		well.name = "PipWell_%d" % i

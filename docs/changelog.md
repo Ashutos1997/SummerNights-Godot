@@ -15,6 +15,14 @@ All notable changes to the Summer Nights project will be documented in this file
 * Rive-Authored Perk Card Glint VFX: Added a 48-frame (`4×12`, `0.80s` @ 60fps) diagonal sheen, border hairline glint, and corner sparkle sprite sheet (`assets/ui/vfx/card_glint_sheet.png`) inside `DraftingScreen.gd` `700×100` perk cards (gold loop on `[ MAX ROLL! ]`, rarity-tinted entrance sweep on others) and reused on unlocked `AchievementsScreen` / `BuffsScreen` cards (`5.0s` staggered gold sheen). Disabled under Reduce Motion.
 * Rive-Authored Weapon Wheel Lock-On Ring: Added a seamless 60-frame (`10×6`, `1.00s` @ 60fps) rotating 4-tick reticle (`assets/ui/vfx/wheel_lockon_sheet.png`) to `WeaponWheel.gd`, gliding smoothly between hovered unlocked slices in real-time during 0.2× slow-mo (gold standard, cyan Kitsune Blade). Disabled under Reduce Motion.
 * Rive-Authored Button Hover / Focus Glint: Added a minimal 36-frame (`3×12`, `1.15s` smooth Sine In-Out glide) single-bar diagonal sheen (`assets/ui/vfx/btn_glint_sheet.png`) globally inside `UIJuice.gd`, looping calmly while hovered/focused and fading out smoothly on exit (skipped on cards with `CardGlintVFX`, buttons `<80×24px`, and under Reduce Motion).
+* Victory Recap Diamond Glint: Reused `toast_burst_sheet.png` behind the `◇` divider on `EndScreen` (`SUMMER'S OVER`) for a calm looping gold pulse (`3.65s` cycle, skipped under Reduce Motion).
+* Dynamic Version Display & `v2.0` Bump: Updated `project.godot`, `export_presets.cfg`, and `TitleScreen.tscn` to `2.0`, and switched `TitleScreen.gd` footer labels to read `ProjectSettings.get_setting("application/config/version")` dynamically.
+
+### Improved
+* Hot-Path UI Preloading & Shared Additive Material: Converted runtime `load()` calls in `HUD.gd` (weather icons, boss drone icons, `toast_burst_sheet.png`, `perk_hover.wav`) to `preload()` constants, reused cached `inter_font`, and shared a single `BLEND_MODE_ADD` `CanvasItemMaterial` across Rive VFX sprites in `HUD.gd` and `UIJuice.gd`.
+
+### Fixed
+* Alert Toast `AudioStreamPlayer` Leak: Connected `audio.finished.connect(audio.queue_free)` in `HUD.gd` `show_toast()` so UI sound players no longer accumulate during long Endless runs.
 
 ---
 
@@ -404,6 +412,14 @@ All notable changes to the Summer Nights project will be documented in this file
 * Rive 제작 특전 카드 글린트 VFX: `DraftingScreen.gd`의 `700×100` 특전 카드에 48프레임(`4×12`, `0.80초` @ 60fps) 사선 광택·테두리 글린트·코너 스파클 스프라이트 시트(`assets/ui/vfx/card_glint_sheet.png`) 추가(`[ MAX ROLL! ]` 골드 루프 / 일반 카드 희귀도 1회 재생), 해금된 업적·버프 카드에도 스태거 골드 광택으로 재사용. 모션 줄이기 설정 시 비활성화.
 * Rive 제작 무기 휠 락온 링 VFX: `WeaponWheel.gd`의 해금된 호버 슬라이스를 따라 부드럽게 이동하는 60프레임(`10×6`, `1.00초` @ 60fps) 회전형 4틱 레티클(`assets/ui/vfx/wheel_lockon_sheet.png`) 추가(0.2× 슬로우 모션 중 실시간 재생, 기본 골드 / 키츠네 블레이드 시안). 모션 줄이기 설정 시 비활성화.
 * Rive 제작 버튼 호버/포커스 글린트 VFX: `UIJuice.gd` 전역 훅으로 메뉴 버튼 호버/포커스 중 부드럽게 반복(`1.15초` 사인 인아웃 글라이드, 이탈 시 페이드 아웃)되는 미니멀 36프레임(`3×12`) 사선 광택(`assets/ui/vfx/btn_glint_sheet.png`) 추가(특전 카드·초소형 버튼·모션 줄이기 제외).
+* 승리 요약 다이아몬드 글린트: `EndScreen`(`여름은 끝났다`)의 `◇` 구분선 뒤에 `toast_burst_sheet.png`를 재사용하여 차분한 골드 루프 펄스(`3.65초` 주기) 추가(모션 줄이기 설정 시 비활성화).
+* 버전 표기 동적화 및 `v2.0` 범프: `project.godot`, `export_presets.cfg`, `TitleScreen.tscn` 버전을 `2.0`으로 업데이트하고, `TitleScreen.gd` 하단 버전 텍스트가 `ProjectSettings.get_setting("application/config/version")`을 동적으로 참조하도록 개선.
+
+### 개선됨 (Improved)
+* UI 핫패스 프리로드 및 공유 가산 머티리얼 적용: `HUD.gd`의 런타임 `load()` 호출(기상 아이콘, 보스 드론 아이콘, `toast_burst_sheet.png`, `perk_hover.wav`)을 `preload()` 상수로 전환하고, 캐시된 `inter_font`를 재사용하며 `HUD.gd`·`UIJuice.gd`에서 단일 `BLEND_MODE_ADD` `CanvasItemMaterial`을 공유하도록 최적화.
+
+### 수정됨 (Fixed)
+* 우측 알림 토스트 `AudioStreamPlayer` 메모리 누수 수정: `HUD.gd` `show_toast()`에 `audio.finished.connect(audio.queue_free)`를 연결하여 긴 엔드리스 런에서 UI 오디오 노드가 누적되던 문제 해결.
 
 ---
 
